@@ -1,8 +1,8 @@
-pragma solidity =0.6.6;
+pragma solidity ^0.8.24;
 
-import '@uniswap/v2-core/contracts/interfaces/IUniswapV2Factory.sol';
-import '@uniswap/v2-core/contracts/interfaces/IUniswapV2Pair.sol';
-import '@uniswap/lib/contracts/libraries/FixedPoint.sol';
+import '../interfaces/IUniswapV2Factory.sol';
+import '../interfaces/IUniswapV2Pair.sol';
+import '../libraries/FixedPoint.sol';
 
 import '../libraries/SafeMath.sol';
 import '../libraries/UniswapV2Library.sol';
@@ -39,7 +39,7 @@ contract ExampleSlidingWindowOracle {
     // mapping from pair address to a list of price observations of that pair
     mapping(address => Observation[]) public pairObservations;
 
-    constructor(address factory_, uint windowSize_, uint8 granularity_) public {
+    constructor(address factory_, uint windowSize_, uint8 granularity_) {
         require(granularity_ > 1, 'SlidingWindowOracle: GRANULARITY');
         require(
             (periodSize = windowSize_ / granularity_) * granularity_ == windowSize_,
@@ -60,7 +60,10 @@ contract ExampleSlidingWindowOracle {
     function getFirstObservationInWindow(address pair) private view returns (Observation storage firstObservation) {
         uint8 observationIndex = observationIndexOf(block.timestamp);
         // no overflow issue. if observationIndex + 1 overflows, result is still zero.
-        uint8 firstObservationIndex = (observationIndex + 1) % granularity;
+        uint8 firstObservationIndex;
+        unchecked {
+            firstObservationIndex = (observationIndex + 1) % granularity;
+        }
         firstObservation = pairObservations[pair][firstObservationIndex];
     }
 
@@ -94,10 +97,13 @@ contract ExampleSlidingWindowOracle {
         uint priceCumulativeStart, uint priceCumulativeEnd,
         uint timeElapsed, uint amountIn
     ) private pure returns (uint amountOut) {
+        FixedPoint.uq112x112 memory priceAverage;
         // overflow is desired.
-        FixedPoint.uq112x112 memory priceAverage = FixedPoint.uq112x112(
-            uint224((priceCumulativeEnd - priceCumulativeStart) / timeElapsed)
-        );
+        unchecked {
+            priceAverage = FixedPoint.uq112x112(
+                uint224((priceCumulativeEnd - priceCumulativeStart) / timeElapsed)
+            );
+        }
         amountOut = priceAverage.mul(amountIn).decode144();
     }
 

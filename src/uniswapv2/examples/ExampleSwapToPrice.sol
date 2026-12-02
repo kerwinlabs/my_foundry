@@ -1,8 +1,8 @@
-pragma solidity =0.6.6;
+pragma solidity ^0.8.24;
 
-import '@uniswap/v2-core/contracts/interfaces/IUniswapV2Pair.sol';
-import '@uniswap/lib/contracts/libraries/Babylonian.sol';
-import '@uniswap/lib/contracts/libraries/TransferHelper.sol';
+import '../interfaces/IUniswapV2Pair.sol';
+import '../libraries/Babylonian.sol';
+import '../libraries/TransferHelper.sol';
 
 import '../libraries/UniswapV2LiquidityMathLibrary.sol';
 import '../interfaces/IERC20.sol';
@@ -16,7 +16,7 @@ contract ExampleSwapToPrice {
     IUniswapV2Router01 public immutable router;
     address public immutable factory;
 
-    constructor(address factory_, IUniswapV2Router01 router_) public {
+    constructor(address factory_, IUniswapV2Router01 router_) {
         factory = factory_;
         router = router_;
     }

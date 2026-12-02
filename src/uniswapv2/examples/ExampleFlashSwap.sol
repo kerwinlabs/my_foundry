@@ -1,8 +1,9 @@
-pragma solidity =0.6.6;
+pragma solidity ^0.8.24;
 
-import '@uniswap/v2-core/contracts/interfaces/IUniswapV2Callee.sol';
+import '../interfaces/IUniswapV2Callee.sol';
 
 import '../libraries/UniswapV2Library.sol';
+import '../interfaces/IUniswapV2Pair.sol';
 import '../interfaces/V1/IUniswapV1Factory.sol';
 import '../interfaces/V1/IUniswapV1Exchange.sol';
 import '../interfaces/IUniswapV2Router01.sol';
@@ -14,7 +15,7 @@ contract ExampleFlashSwap is IUniswapV2Callee {
     address immutable factory;
     IWETH immutable WETH;
 
-    constructor(address _factory, address _factoryV1, address router) public {
+    constructor(address _factory, address _factoryV1, address router) {
         factoryV1 = IUniswapV1Factory(_factoryV1);
         factory = _factory;
         WETH = IWETH(IUniswapV2Router01(router).WETH());
@@ -47,7 +48,7 @@ contract ExampleFlashSwap is IUniswapV2Callee {
         if (amountToken > 0) {
             (uint minETH) = abi.decode(data, (uint)); // slippage parameter for V1, passed in by caller
             token.approve(address(exchangeV1), amountToken);
-            uint amountReceived = exchangeV1.tokenToEthSwapInput(amountToken, minETH, uint(-1));
+            uint amountReceived = exchangeV1.tokenToEthSwapInput(amountToken, minETH, type(uint256).max);
             uint amountRequired = UniswapV2Library.getAmountsIn(factory, amountToken, path)[0];
             assert(amountReceived > amountRequired); // fail if we didn't get enough ETH back to repay our flash loan
             WETH.deposit{value: amountRequired}();
@@ -57,7 +58,7 @@ contract ExampleFlashSwap is IUniswapV2Callee {
         } else {
             (uint minTokens) = abi.decode(data, (uint)); // slippage parameter for V1, passed in by caller
             WETH.withdraw(amountETH);
-            uint amountReceived = exchangeV1.ethToTokenSwapInput{value: amountETH}(minTokens, uint(-1));
+            uint amountReceived = exchangeV1.ethToTokenSwapInput{value: amountETH}(minTokens, type(uint256).max);
             uint amountRequired = UniswapV2Library.getAmountsIn(factory, amountETH, path)[0];
             assert(amountReceived > amountRequired); // fail if we didn't get enough tokens back to repay our flash loan
             assert(token.transfer(msg.sender, amountRequired)); // return tokens to V2 pair

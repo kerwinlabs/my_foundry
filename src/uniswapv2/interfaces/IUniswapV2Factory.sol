@@ -1,4 +1,4 @@
-pragma solidity >=0.5.0;
+pragma solidity ^0.8.24;
 
 interface IUniswapV2Factory {
     event PairCreated(address indexed token0, address indexed token1, address pair, uint);
@@ -9,6 +9,9 @@ interface IUniswapV2Factory {
     function getPair(address tokenA, address tokenB) external view returns (address pair);
     function allPairs(uint) external view returns (address pair);
     function allPairsLength() external view returns (uint);
+
+    // init code hash of UniswapV2Pair, computed at deployment (used by UniswapV2Library.pairFor)
+    function pairCodeHash() external view returns (bytes32);
 
     function createPair(address tokenA, address tokenB) external returns (address pair);
 

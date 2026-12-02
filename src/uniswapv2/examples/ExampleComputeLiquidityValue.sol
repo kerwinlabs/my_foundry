@@ -1,5 +1,6 @@
-pragma solidity =0.6.6;
+pragma solidity ^0.8.24;
 
+import '../libraries/SafeMath.sol';
 import '../libraries/UniswapV2LiquidityMathLibrary.sol';
 
 contract ExampleComputeLiquidityValue {
@@ -7,7 +8,7 @@ contract ExampleComputeLiquidityValue {
 
     address public immutable factory;
 
-    constructor(address factory_) public {
+    constructor(address factory_) {
         factory = factory_;
     }
 
